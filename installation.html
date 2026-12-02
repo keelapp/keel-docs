@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installation | Keel Docs</title>
+<meta name="description" content="Install Keel, the Laravel 13 + AI SaaS starter kit: PHP 8.3+ requirements, ten-minute quickstart, first admin account and configuration overview.">
+<link rel="stylesheet" href="assets/style.css">
+
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="index.html">Keel<span>docs</span></a><nav><a href="index.html">Overview</a><a href="installation.html" class="on">Installation</a><a href="ai.html">AI module</a><a href="billing.html">Billing</a><a href="using.html">Using Keel</a><a href="faq.html">FAQ</a></nav></div></header>
+<main class="wrap">
+
+<h1>Installation</h1>
+<p class="lede">From download to a running SaaS in about ten minutes.</p>
+<h2>Requirements</h2>
+<ul>
+<li>PHP 8.3 or newer</li>
+<li>Composer</li>
+<li>Node 20 or newer</li>
+</ul>
+<h2>Quickstart</h2>
+<pre><code># after purchase: download keel-latest.zip from your Gumroad library
+# (the archive has no top-level folder - extract into a fresh directory)
+mkdir my-saas &amp;&amp; cd my-saas
+unzip ~/Downloads/keel-latest.zip
+
+cp .env.example .env
+composer install
+npm install
+
+php artisan key:generate
+touch database/database.sqlite   # the default is SQLite; switch later if you want
+php artisan migrate --seed
+
+npm run build
+php artisan serve</code></pre>
+<p>Open <code>http://localhost:8000</code> and log in as <code>demo@keel.test</code> / <code>password</code> (an admin). Register a second account to see the user side.</p>
+<div class="note">The sample seeder is for local development only. It creates a known demo admin credential, so it refuses to run when <code>APP_ENV=production</code>.</div>
+<h2>First admin in production</h2>
+<p>On a real deployment, register your first account through the app, then promote it:</p>
+<pre><code>php artisan tinker --execute="App\Models\User::where('email', 'you@example.com')-&gt;firstOrFail()-&gt;update(['is_admin' =&gt; true]);"</code></pre>
+<h2>Try the AI chat</h2>
+<p>Put an <code>OPENAI_API_KEY</code> or <code>ANTHROPIC_API_KEY</code> in <code>.env</code> and open <code>/chat</code>. The demo account starts with 250 credits.</p>
+<h2>Configuration overview</h2>
+<p>Everything interesting lives in <code>.env</code>, with sane defaults for local work:</p>
+<ul>
+<li><strong>Billing</strong>: set <code>BILLING_PROVIDER=paddle</code> (default) or <code>stripe</code>, then fill the matching keys and price IDs. See <a href="billing.html">Billing</a>.</li>
+<li><strong>AI</strong>: set provider keys, pick <code>AI_DEFAULT_MODEL</code>, tune credits and rate limits. See <a href="ai.html">AI module</a>.</li>
+<li><strong>Mail</strong>: <code>MAIL_MAILER=log</code> locally; point it at your provider in production. Invitations and password resets are queued.</li>
+<li><strong>Plans</strong>: edit <code>config/billing.php</code>. Plans are config, not database rows.</li>
+</ul>
+
+</main>
+<footer><div class="wrap">Keel is a paid Laravel 13 starter kit. <a href="https://keelapp.gumroad.com/l/ubenfa">Get Keel</a> · <a href="https://keel-s657.onrender.com">Live demo</a> · <a href="https://github.com/keelapp">GitHub</a></div></footer>
+</body>
+</html>
