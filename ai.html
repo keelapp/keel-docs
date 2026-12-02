@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI module | Keel Docs</title>
+<meta name="description" content="Keel&#x27;s AI module: OpenAI and Anthropic providers, wire:stream token streaming without websockets, credit metering from real token counts, rate limits and demo mode.">
+<link rel="stylesheet" href="assets/style.css">
+
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="index.html">Keel<span>docs</span></a><nav><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="ai.html" class="on">AI module</a><a href="billing.html">Billing</a><a href="using.html">Using Keel</a><a href="faq.html">FAQ</a></nav></div></header>
+<main class="wrap">
+
+<h1>The AI module</h1>
+<p class="lede">Streamed chat with OpenAI or Anthropic, metered in credits from real token counts, with rate limits and a demo mode that costs nothing to run.</p>
+<h2>Models and pricing</h2>
+<p><code>config/ai.php</code> is the registry: each key maps to a provider, a model name and a price in credits per 1,000 tokens (input and output separately). Credits are deliberately abstract: you decide what a credit is worth when you set plan allowances in <code>config/billing.php</code>.</p>
+<p>Charged credits per reply:</p>
+<pre><code>ceil(prompt_tokens / 1000 * input_rate + completion_tokens / 1000 * output_rate)</code></pre>
+<p>Token counts are read from the provider's own usage fields rather than estimated locally.</p>
+<h2>Paying for a reply</h2>
+<p>Metering is gated by a conservative cost estimate. Before a stream starts, the balance must cover a worst-case estimate: the prompt (estimated at 1.3 tokens per word) plus a full <code>max_tokens</code> reply at the model's rates. <code>ChatBox</code> checks this before persisting anything, and <code>AiManager</code> re-checks the same estimate at the start of the stream. When the stream completes, the <code>ai_usages</code> row and the ledger debit are priced from the provider's real token counts and commit in one transaction, so a charge that would take the balance negative is refused and leaves no trace in either store.</p>
+<p>The tradeoff: expensive models need a balance that covers the worst case even for short replies. Lower <code>max_tokens</code>, or steer small balances at cheap models, if that bites.</p>
+<h2>Streaming</h2>
+<p><code>ChatBox::send()</code> holds one request for the life of a reply and pushes tokens with Livewire's <code>wire:stream</code>. This is the boring choice on purpose:</p>
+<ul>
+<li>Metering and charging run in one place, <code>AiManager::streamChat()</code>, once per reply after the stream ends.</li>
+<li>No websockets, no Pusher bill, no client state machine.</li>
+</ul>
+<p>The tradeoff: each active reply holds a PHP-FPM worker for a few seconds. At chat scale this is fine. If you outgrow it, the provider contract (<code>AiProvider::stream()</code>) is generator-based, so an SSE or websocket transport can reuse everything below <code>ChatBox</code>.</p>
+<h2>Rate limits and budgets</h2>
+<p><code>AiUsageLimiter</code> runs before any provider call:</p>
+<ul>
+<li><code>AI_RATE_LIMIT_PER_MINUTE</code> requests per user per minute (sliding, via Laravel's rate limiter).</li>
+<li><code>AI_DAILY_TOKEN_BUDGET</code> tokens per user per UTC day, from the <code>ai_usages</code> ledger.</li>
+</ul>
+<p>Set a spending cap on your provider account too; defense in depth is the point.</p>
+<h2>Adding a provider</h2>
+<ol>
+<li>Write a class implementing <code>App\Services\AI\Contracts\AiProvider</code> (<code>stream()</code> yields tokens and returns a <code>Completion</code>; <code>complete()</code> is the non-streaming twin).</li>
+<li>Register it in <code>AiManager::provider()</code>.</li>
+<li>Reference it from models in <code>config/ai.php</code>.</li>
+</ol>
+<p>OpenAI's and Anthropic's implementations are about 100 lines each, including SSE parsing. Reading them first is the fastest way to write the third.</p>
+<h2>Demo mode</h2>
+<p>Set <code>AI_DEMO_MODE=true</code> and every model resolves to <code>DemoAiProvider</code>, which streams canned replies through the real streaming, metering and charging path. The public demo runs this way: zero AI spend, no keys on the server, nothing to abuse.</p>
+<h2>Testing without keys</h2>
+<p>The feature tests fake the HTTP layer with recorded SSE bodies, so metering, charging and limits are covered without a real API call: <code>php artisan test --filter=ChatTest</code>.</p>
+<h2>A chat message, end to end</h2>
+<ol>
+<li><code>resources/views/livewire/chat-box.blade.php</code> submits to <code>App\Livewire\ChatBox::send()</code>.</li>
+<li><code>AiUsageLimiter</code> enforces the per-minute cap and daily token budget.</li>
+<li>The balance is checked against the worst-case cost of the request: a prompt estimate plus a full <code>max_tokens</code> reply at the model's rates. Anything below it gets a friendly error before a row is written.</li>
+<li>The user message persists to <code>ai_messages</code>.</li>
+<li><code>AiManager::streamChat()</code> resolves the model key to a provider and streams tokens, pushed to the browser with <code>wire:stream</code>.</li>
+<li>When the stream ends, the manager writes one <code>ai_usages</code> row and one debit to the append-only <code>credit_transactions</code> ledger, committed in a single transaction so a refused charge leaves no trace in either store.</li>
+</ol>
+
+</main>
+<footer><div class="wrap">Keel is a paid Laravel 13 starter kit. <a href="https://keelapp.gumroad.com/l/ubenfa">Get Keel</a> · <a href="https://keel-s657.onrender.com">Live demo</a> · <a href="https://github.com/keelapp">GitHub</a></div></footer>
+</body>
+</html>
