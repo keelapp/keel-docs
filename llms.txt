@@ -1,0 +1,16 @@
+# Keel documentation
+
+> Keel is a paid Laravel 13 + AI SaaS starter kit: auth, teams, Paddle/Stripe billing, admin, blog, and an AI chat module that streams tokens with Livewire wire:stream (no websockets). PHP 8.3+, four production dependencies.
+
+## Pages
+- Overview: index.html - features table, design rule, docs map
+- Installation: installation.html - requirements, quickstart, first admin
+- AI module: ai.html - providers, streaming, credits, rate limits, demo mode
+- Billing: billing.html - Paddle and Stripe setup, plans as config, webhook sync
+- Using Keel: using.html - customization, deployment, troubleshooting
+- FAQ: faq.html - licensing, refunds, requirements, demo
+
+## Key facts
+- Demo: https://keel-s657.onrender.com (pre-recorded AI replies, demo@keel.test / password)
+- Purchase: https://keelapp.gumroad.com/l/ubenfa (14-day refund)
+- Source of truth for subscription state is the billing provider; local subscriptions table is a webhook-maintained cache.
