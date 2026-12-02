@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using Keel day to day | Keel Docs</title>
+<meta name="description" content="Customizing Keel (plans, AI models, providers, blog), deployment steps for a standard Laravel app, and troubleshooting for webhooks, AI replies, streaming and credits.">
+<link rel="stylesheet" href="assets/style.css">
+
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="index.html">Keel<span>docs</span></a><nav><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="ai.html">AI module</a><a href="billing.html">Billing</a><a href="using.html" class="on">Using Keel</a><a href="faq.html">FAQ</a></nav></div></header>
+<main class="wrap">
+
+<h1>Using Keel day to day</h1>
+<p class="lede">Where things live when you are building on top of the kit, plus deployment notes and the first things to check when something misbehaves.</p>
+<h2>Customizing</h2>
+<ul>
+<li><strong>Plans:</strong> one array entry per plan in <code>config/billing.php</code> (name, price, interval, credit allowance, feature list), with provider price IDs in <code>.env</code>.</li>
+<li><strong>AI models:</strong> one entry per model in <code>config/ai.php</code>: provider, model name, input and output rates in credits per 1,000 tokens.</li>
+<li><strong>Providers:</strong> billing and AI both sit behind small contracts (<code>BillingManager</code>, <code>AiManager</code>). Adding a provider is one class plus one registration.</li>
+<li><strong>Blog:</strong> markdown files with front matter in <code>resources/content/blog</code>, rendered cached.</li>
+<li><strong>Frontend:</strong> Blade plus Tailwind 4, Livewire 3 for interactive components. Two JavaScript files, both nearly empty, so there is no build pipeline to fight.</li>
+</ul>
+<h2>Deployment</h2>
+<p>Keel is a standard Laravel application, so any Laravel-capable host works:</p>
+<ol>
+<li>Install dependencies (<code>composer install</code>, <code>npm install &amp;&amp; npm run build</code>).</li>
+<li>Configure <code>.env</code>: <code>APP_KEY</code>, database (SQLite by default, MySQL/PostgreSQL as usual), mailer, <code>BILLING_PROVIDER</code> and the provider keys, AI keys or <code>AI_DEMO_MODE=true</code>.</li>
+<li>Run <code>php artisan migrate</code>. SQLite users: make sure the database file and directory are writable by the web user.</li>
+<li>Point Paddle/Stripe webhook destinations at <code>/webhooks/paddle</code> or <code>/webhooks/stripe</code> as described on the Billing page. Subscription state arrives through webhooks, so they must be reachable in production.</li>
+</ol>
+<h2>Troubleshooting</h2>
+<ul>
+<li><strong>Subscription not updating:</strong> check the provider dashboard's webhook delivery log first, then that the webhook secret in <code>.env</code> matches the destination. The local subscriptions table only moves when webhooks arrive.</li>
+<li><strong>AI replies fail immediately:</strong> check <code>AI_RATE_LIMIT_PER_MINUTE</code> and <code>AI_DAILY_TOKEN_BUDGET</code>, the provider API key, and whether <code>AI_DEMO_MODE</code> is on by accident.</li>
+<li><strong>Replies arrive all at once instead of streaming:</strong> streaming uses Livewire's <code>wire:stream</code>; the kit pins Livewire 3.5 or newer, so check for a downgrade. Buffering proxies can also hold the response.</li>
+<li><strong>Credits not charging:</strong> charges come from the model's rates in <code>config/ai.php</code> and the provider's usage counts; verify the model key matches an entry there.</li>
+</ul>
+
+</main>
+<footer><div class="wrap">Keel is a paid Laravel 13 starter kit. <a href="https://keelapp.gumroad.com/l/ubenfa">Get Keel</a> · <a href="https://keel-s657.onrender.com">Live demo</a> · <a href="https://github.com/keelapp">GitHub</a></div></footer>
+</body>
+</html>
