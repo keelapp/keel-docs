@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overview | Keel Docs</title>
+<meta name="description" content="Documentation for Keel, the Laravel 13 + AI SaaS starter kit: installation, billing with Paddle or Stripe, streamed AI chat, teams, credits and FAQ.">
+<link rel="stylesheet" href="assets/style.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Keel","applicationCategory":"DeveloperApplication","operatingSystem":"PHP 8.3+, Laravel 13","description":"Documentation for Keel, the Laravel 13 + AI SaaS starter kit: installation, billing with Paddle or Stripe, streamed AI chat, teams, credits and FAQ.","offers":{"@type":"Offer","price":"149","priceCurrency":"USD"}}</script>
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="index.html">Keel<span>docs</span></a><nav><a href="index.html" class="on">Overview</a><a href="installation.html">Installation</a><a href="ai.html">AI module</a><a href="billing.html">Billing</a><a href="using.html">Using Keel</a><a href="faq.html">FAQ</a></nav></div></header>
+<main class="wrap">
+
+<h1>Keel documentation</h1>
+<p class="lede">Keel is a minimal, readable Laravel 13 + AI SaaS starter kit: auth, teams, billing, admin, a blog and an AI module with streamed replies and credit metering, in code you can read in an afternoon. No Breeze, no Jetstream, no Cashier, no Filament.</p>
+<p>Keel is a paid product. This documentation covers installing it, configuring billing and AI, and working with the codebase day to day. New here? Start with <a href="installation.html">Installation</a>.</p>
+<h2>What ships in the box</h2>
+<table>
+<tr><th>Area</th><th>What you get</th><th>Where it lives</th></tr>
+<tr><td>Auth</td><td>Registration, login, password reset, email verification. Hand-rolled controllers, about 200 lines.</td><td><code>app/Http/Controllers/Auth</code></td></tr>
+<tr><td>Teams</td><td>Personal team on signup, more teams on demand, email invitations with signed links, owner/member roles.</td><td><code>app/Http/Controllers/Team*Controller.php</code></td></tr>
+<tr><td>Billing</td><td>Paddle (merchant of record, default) and Stripe behind one small contract. Hosted checkout, customer portal, signature-verified webhooks.</td><td><code>app/Services/Billing</code></td></tr>
+<tr><td>AI</td><td>OpenAI and Anthropic providers, streamed replies, per-user credit metering from real token counts, per-minute and daily rate limits.</td><td><code>app/Services/AI</code>, <code>app/Livewire/ChatBox.php</code></td></tr>
+<tr><td>Admin</td><td>User search, credit grants, subscription overview, usage stats.</td><td><code>app/Http/Controllers/Admin</code></td></tr>
+<tr><td>Blog</td><td>Markdown files with front matter, cached rendering.</td><td><code>resources/content/blog</code>, <code>app/Services/Blog</code></td></tr>
+<tr><td>Frontend</td><td>Blade + Tailwind 4 + Livewire 3. Two JS files, both nearly empty.</td><td><code>resources/views</code></td></tr>
+<tr><td>Tests</td><td>Feature tests for webhooks, credits, rate limits, teams, auth, blog.</td><td><code>tests/</code></td></tr>
+</table>
+<p>Total production dependencies: <code>laravel/framework</code>, <code>livewire/livewire</code>, <code>league/commonmark</code>, <code>guzzlehttp/guzzle</code>. That is the whole list.</p>
+<h2>Design rule</h2>
+<p>A new developer should be able to hold any one feature in their head. Modules are shallow, and the seams between them are plain PHP interfaces. No event sourcing, no jobs in the hot path, no hidden observers.</p>
+<h2>Pages</h2>
+<ul>
+<li><a href="installation.html">Installation</a> &mdash; requirements, ten-minute quickstart, first admin account.</li>
+<li><a href="ai.html">AI module</a> &mdash; providers, models, streaming with <code>wire:stream</code>, credits, rate limits, demo mode.</li>
+<li><a href="billing.html">Billing</a> &mdash; Paddle and Stripe setup, plans as config, webhook sync.</li>
+<li><a href="using.html">Using Keel</a> &mdash; customizing plans, AI models and providers, deployment, troubleshooting.</li>
+<li><a href="faq.html">FAQ</a> &mdash; licensing, updates, requirements and common questions.</li>
+</ul>
+
+</main>
+<footer><div class="wrap">Keel is a paid Laravel 13 starter kit. <a href="https://keelapp.gumroad.com/l/ubenfa">Get Keel</a> · <a href="https://keel-s657.onrender.com">Live demo</a> · <a href="https://github.com/keelapp">GitHub</a></div></footer>
+</body>
+</html>
