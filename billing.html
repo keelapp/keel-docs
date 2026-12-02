@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Billing | Keel Docs</title>
+<meta name="description" content="Keel billing: Paddle (merchant of record) and Stripe setup, hosted checkout, signature-verified webhooks, plans as config, and subscription sync.">
+<link rel="stylesheet" href="assets/style.css">
+
+</head>
+<body>
+<header><div class="wrap"><a class="brand" href="index.html">Keel<span>docs</span></a><nav><a href="index.html">Overview</a><a href="installation.html">Installation</a><a href="ai.html">AI module</a><a href="billing.html" class="on">Billing</a><a href="using.html">Using Keel</a><a href="faq.html">FAQ</a></nav></div></header>
+<main class="wrap">
+
+<h1>Billing</h1>
+<p class="lede">Keel bills through hosted checkouts, so card data never touches your server. Paddle is the default because as merchant of record it handles sales tax and VAT where legally required. Stripe is fully supported.</p>
+<h2>Paddle setup</h2>
+<ol>
+<li>Create a Paddle account (sandbox first) at <code>vendor.paddle.com</code>.</li>
+<li>Create products and prices for each plan in <code>config/billing.php</code>, and put the price IDs (<code>pri_...</code>) in <code>.env</code>.</li>
+<li>Create an API key (Developer Tools &gt; Authentication) and set <code>PADDLE_API_KEY</code>.</li>
+<li>Add a webhook destination (Developer Tools &gt; Notifications) pointing at <code>https://your-app.test/webhooks/paddle</code>, subscribing to <code>subscription.created</code>, <code>subscription.updated</code>, <code>subscription.canceled</code> and <code>transaction.completed</code>. Set its secret as <code>PADDLE_WEBHOOK_SECRET</code>.</li>
+<li>Enable the hosted checkout (Checkout &gt; Checkout settings) so transactions return a <code>checkout.url</code>.</li>
+</ol>
+<p>Locally, use Paddle's webhook simulator or a tunnel (expose, ngrok) so webhooks can reach you.</p>
+<h2>Stripe setup</h2>
+<ol>
+<li>Create products and prices, put the <code>price_...</code> IDs in <code>.env</code>.</li>
+<li>Set <code>STRIPE_SECRET</code>.</li>
+<li>Add a webhook endpoint at <code>/webhooks/stripe</code> for <code>checkout.session.completed</code>, <code>customer.subscription.updated</code>, <code>customer.subscription.deleted</code> and <code>invoice.payment_succeeded</code>, and set <code>STRIPE_WEBHOOK_SECRET</code>. Locally: <code>stripe listen --forward-to localhost:8000/webhooks/stripe</code>.</li>
+</ol>
+<h2>Plans are config</h2>
+<p>Plans live in <code>config/billing.php</code>, not the database: name, description, price, interval, credit allowance and feature list, with provider price IDs from <code>.env</code> so sandbox and production never mix. Adding a plan means adding one array entry.</p>
+<h2>How sync works</h2>
+<ul>
+<li>Checkout attaches the user id (<code>custom_data</code> on Paddle, <code>metadata</code> and <code>client_reference_id</code> on Stripe), so webhooks can resolve the account.</li>
+<li><code>subscription.*</code> events upsert the local <code>subscriptions</code> row.</li>
+<li>The first successful payment and every renewal grant the plan's credits. The provider transaction/invoice id makes grants idempotent against webhook retries.</li>
+<li>Cancellation is "at period end" for both providers; the local row shows intent immediately and the webhook confirms it.</li>
+</ul>
+<div class="note">Providers are the source of truth for subscription state. The local <code>subscriptions</code> table is a cache maintained by webhooks; nothing in the app treats it as authoritative money data.</div>
+<h2>Switching providers mid-flight</h2>
+<p>Existing subscriptions carry their <code>provider</code>, and <code>BillingManager::providerFor()</code> routes portal and cancel calls to the right driver. You can change <code>BILLING_PROVIDER</code> for new checkouts without breaking old subscriptions.</p>
+
+</main>
+<footer><div class="wrap">Keel is a paid Laravel 13 starter kit. <a href="https://keelapp.gumroad.com/l/ubenfa">Get Keel</a> · <a href="https://keel-s657.onrender.com">Live demo</a> · <a href="https://github.com/keelapp">GitHub</a></div></footer>
+</body>
+</html>
