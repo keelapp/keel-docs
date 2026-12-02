@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://keelapp.github.io/keel-docs/sitemap.xml
