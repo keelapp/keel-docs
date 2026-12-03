@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!DOCTYPE html>
-<html lang="en">
-<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Billing | Keel Docs</title>
@@ -43,11 +40,7 @@
 </ul>
 <div class="note">Providers are the source of truth for subscription state. The local <code>subscriptions</code> table is a cache maintained by webhooks; nothing in the app treats it as authoritative money data.</div>
 <h2>Known limitations</h2>
-<p>Two narrow cases are documented here rather than hidden:</p>
-<ul>
-<li>Two different provider events that resolve to the same billing reference, processed at the same instant, can both grant credits. The reference check runs before the per-user lock and the reference carries no unique index yet, so a concurrent pair can slip past it. A retry of the same event is safe: the event id is recorded in the same transaction as the grant, so a duplicate delivery cannot grant twice.</li>
-<li>Events that carry the same timestamp are applied in arrival order. Providers that send whole-second timestamps can produce ties, and the event that arrives second is the one applied.</li>
-</ul>
+<p>Events that carry the same timestamp are applied in arrival order. Providers that send whole-second timestamps can produce ties, and the event that arrives second is the one applied. Anything that depends on strict event order should refetch the subscription from the provider rather than rely on the local comparison.</p>
 <h2>Switching providers mid-flight</h2>
 <p>Existing subscriptions carry their <code>provider</code>, and <code>BillingManager::providerFor()</code> routes portal and cancel calls to the right driver. You can change <code>BILLING_PROVIDER</code> for new checkouts without breaking old subscriptions.</p>
 
